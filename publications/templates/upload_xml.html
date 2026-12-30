@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Главная</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label='publications' %}">Publications</a>
+    &rsaquo; <a href="{% url 'admin:publications_article_changelist' %}">Статьи</a>
+    &rsaquo; Загрузка XML
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>Загрузка XML</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="submit-row">
+            <input type="submit" value="Загрузить" class="default">
+            <a href="{% url 'admin:publications_article_changelist' %}" class="button cancel-link">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

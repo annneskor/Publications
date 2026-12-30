@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {background: #f5f7fa; }
+    </style>
+</head>
+
+<body>
+    <h1>Публикации</h1>
+    <form method="get">
+        <div class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">Год</label>
+        <input type="text" class="form-control" style="width: 300px" name="year" value="{{ year }}" placeholder="">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Внешний ID публикации</label>
+                <input type="text" class="form-control" style="width: 300px" name="external_id" value = "{{ external_id }}">
+
+            </div>     
+
+            <div class="col-md-2">
+                   <label class="form-label">Кафедра</label>
+        <select name="department" class="form-select" style="width: 300px">
+            <option value="">Все</option>
+                {% for dep in departments %}
+                    <option value="{{ dep.id }}" {% if dep.id|stringformat:"s" == department_id %}selected{% endif %}>
+                        {{ dep.name }}
+                    </option>
+                {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Факультет</label>
+                <select name="faculty" class="form-select" style="width: 300px">
+                    <option value="">Все</option>
+                    {% for fac in faculties %}
+                        <option value="{{ fac.id }}" {% if fac.id|stringformat:"s" == faculty_id %}selected{% endif %}>
+                        {{ fac.name }}
+                    </option>
+                    {% endfor %}
+        </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Сотрудник</label>
+                <select name="employee" class="form-select" style="width: 300px">
+                <option value="">Все</option>
+                    {% for emp in employees %}
+                        <option value="{{ emp.id }}" {% if emp.id|stringformat:"s" == employee_id %}selected{% endif %}>
+                        {{ emp.lastname }} {{ emp.firstname }} {{ emp.patronymic }}
+                </option>
+                {% endfor %}
+            </select>
+            </div>
+        
+
+        </div>
+       
+               
+
+        
+       
+        
+        
+        <fieldset>
+
+            <legend>Индексация</legend>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="rinc" id="rinc"   
+                {%  if request.GET.rinc %}checked{% endif %}>
+                <label class="form-check-label" for="rinc">РИНЦ</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="core_rinc"
+                {% if request.GET.core_rinc %}checked{% endif %}>
+                <label class="form-check-label">Ядро РИНЦ</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="vak"
+                {% if request.GET.vak %}checked{% endif %}>
+                <label class="form-check-label">ВАК</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="rsci"
+                {% if request.GET.rsci %}checked{% endif %}>
+                <label class="form-check-label">RSCI</label>
+            </div>
+
+             <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="wos"
+                {% if request.GET.wos %}checked{% endif %}>
+                <label class="form-check-label">WoS</label>
+            </div>
+
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="scopus"
+                {% if request.GET.scopus %}checked{% endif %}>
+                <label class="form-check-label">Scopus</label>
+
+            </div>
+
+           
+        </fieldset>
+
+
+       
+
+        <button class="btn btn-primary" style="background-color: #0f294a; border-color: #0f294a; color: #fff;" type="submit">Фильтр</button>
+        <a href="{% url 'learn_list'%}">Сбросить</a>
+    </form>
+    <table class="table table-bordered" border="1" cellpadding="5">
+        <tr>
+            <th class="text-center" style="width: 5% ">External ID</th>
+            <th class="text-center" style="width: 20%">Название</th>
+            <th class="text-center" style="width: 5%">Год</th>
+            <th class="text-center" style="width: 5%">Индексация</th>
+            <th class="text-center" style="width: 5%">EDN</th>
+            <th class="text-center" style="width: 5%">ISSN</th>
+            <th class="text-center" style="width: 30%">Авторы</th>
+            <th class="text-center" style="width: 15%">Кафедра</th>
+            <th class="text-center" style="width: 15%">Факультет</th>
+        </tr>
+        {% for a in articles %}
+        <tr>
+            <td> {{ a.external_id }}</td>
+            <td> {{ a.title }}</td>
+            <td> {{ a.year }}</td>
+            <td>
+                {% if a.rinc %}РИНЦ {% endif %}
+                {% if a.core_rinc %}Ядро РИНЦ {% endif %}
+                {% if a.vak %}ВАК {% endif %}
+                {% if a.rsci %}RSCI {% endif %}
+                {% if a.wos %}WoS {% endif %}
+                {% if a.scopus %}Scopus {% endif %}
+            </td>
+            <td>{{ a.edn|default:"-"}}</td>
+            <td> {{a.issn|default:"-" }} </td>
+            <td>
+                {% for aa in a.articleauthor_set.all %}
+                    {{ aa.author.lastname }} {{ aa.author.initials}} {% if not forloop.last %}, {% endif %}
+                {% empty %}–
+
+                {% endfor %}
+            </td>
+            <td> {{ a.get_departments }} </td>
+            <td> {{ a.get_faculties }} </td>
+        </tr>
+        {% endfor %}
+
+
+    </table>
+
+</body>
+
+</html>

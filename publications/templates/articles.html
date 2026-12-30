@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Статьи</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; }
+        h1 { margin-bottom: 15px; }
+        form { margin-bottom: 20px; }
+        input[type="text"] { padding: 5px; width: 120px; }
+        button { padding: 5px 12px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: 8px; vertical-align: top; }
+        th { background: #f5f5f5; text-align: left; }
+        .authors { font-size: 0.9em; color: #333; }
+        .none { color: #999; }
+    </style>
+</head>
+<body>
+    <h1>Статьи</h1>
+
+    <form method="get">
+        <label for="year">Год:</label>
+        <input type="text" id="year" name="year" value="{{ year }}" placeholder="например, 1995">
+        <label for="department">Кафедра:</label>
+        <select id="department" name="department">
+            <option value="">- все -</option>
+            {% for dep in departments %}
+                <option value="{{ dep.id }}"
+                    {% if dep.id|stringformat:"s" == department_id %}selected{% endif %}>
+                    {{ dep.name }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit">Фильтр</button>
+        <a href="{% url 'article_list' %}" style="margin-left: 10px;">Сбросить</a>
+    </form>
+
+    <p>Найдено статей: <strong>{{ count }}</strong></p>
+
+    {% if articles_data %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>External ID</th>
+                <th>Название</th>
+                <th>Год</th>
+                <th>Авторы</th>
+                <th>Индексация</th>
+                <th>EDN</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in articles_data %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ row.article.external_id }}</td>
+                <td>{{ row.article.title }}</td>
+                <td>{{ row.article.year }}</td>
+                <td class="authors">
+                    {% for author in row.authors %}
+                        {{ author.lastname }} {{ author.initials }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        <span class="none">—</span>
+                    {% endfor %}
+                </td>
+                <td>
+                    {% if row.article.rinc %}РИНЦ {% endif %}
+                    {% if row.article.core_rinc %}Ядро РИНЦ {% endif %}
+                    {% if row.article.vak %}ВАК {% endif %}
+                    {% if row.article.rsci %}RSCI {% endif %}
+                    {% if row.article.wos %}WoS {% endif %}
+                    {% if row.article.scopus %}Scopus{% endif %}
+                </td>
+                <td>{{ row.article.edn|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Ничего не найдено.</p>
+    {% endif %}
+</body>
+</html>
